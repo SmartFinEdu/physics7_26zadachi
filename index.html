@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок 1 • Розв’язування задач (7 клас)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- MathJax для відображення фізичних формул, векторів та дробів -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .font-mono { font-family: 'Roboto Mono', monospace; }
+
+        .physics-board {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Зошитова сітка в клітинку */
+        .notebook-grid {
+            background-size: 28px 28px;
+            background-image: 
+                linear-gradient(to right, #cbd5e1 1px, transparent 1px),
+                linear-gradient(to bottom, #cbd5e1 1px, transparent 1px);
+            border: 1px solid #94a3b8;
+        }
+
+        /* Поля для введення відповідей */
+        .input-box {
+            border-bottom: 4px solid #0284c7;
+            background-color: #f0f9ff;
+            color: #0c4a6e;
+            font-weight: 900;
+            padding: 8px 14px;
+            text-align: center;
+            outline: none;
+            border-radius: 10px 10px 0 0;
+            transition: all 0.2s;
+        }
+        .input-box:focus {
+            background-color: #e0f2fe;
+            border-bottom-color: #0369a1;
+        }
+
+        /* Зручний помітний скролбар */
+        ::-webkit-scrollbar { width: 14px; height: 14px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 7px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 7px; border: 3px solid #e2e8f0; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        .btn-interactive {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-interactive:hover { transform: translateY(-2px); }
+        .btn-interactive:active { transform: translateY(0); }
+    </style>
+</head>
+<body class="w-screen h-screen flex flex-col overflow-hidden bg-slate-100 select-none">
+
+    <!-- ШАПКА УРОКУ ЗА ЗРАЗКОМ ЗОШИТА -->
+    <header class="bg-white border-b-4 border-double border-slate-800 px-4 md:px-8 py-4 flex items-center justify-between shrink-0 shadow-sm z-20">
+        <div class="flex items-center gap-4 md:gap-6">
+            <!-- Логотип атома як на скріні -->
+            <div class="hidden sm:flex items-center justify-center w-16 h-16 rounded-2xl bg-white border-2 border-slate-900 text-slate-900 shrink-0">
+                <svg viewBox="0 0 100 100" class="w-12 h-12">
+                    <circle cx="50" cy="50" r="10" fill="currentColor"/>
+                    <ellipse cx="50" cy="50" rx="42" ry="16" fill="none" stroke="currentColor" stroke-width="4" transform="rotate(0 50 50)"/>
+                    <ellipse cx="50" cy="50" rx="42" ry="16" fill="none" stroke="currentColor" stroke-width="4" transform="rotate(60 50 50)"/>
+                    <ellipse cx="50" cy="50" rx="42" ry="16" fill="none" stroke="currentColor" stroke-width="4" transform="rotate(120 50 50)"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+                    Розв’язування задач
+                </h1>
+                <p class="text-base md:text-lg text-slate-600 font-bold mt-0.5">Фізика 7 клас • Інтерактивний робочий зошит</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <!-- Рамка УРОК 1 як на скріні -->
+            <div class="border-4 border-slate-900 px-4 py-1.5 rounded-xl bg-white flex flex-col items-center justify-center min-w-[82px]">
+                <span class="text-xs font-black text-slate-800 uppercase tracking-wider leading-none">Урок</span>
+                <span class="text-3xl md:text-4xl font-black text-slate-900 leading-none mt-1">1</span>
+            </div>
+            <button onclick="toggleFullscreen()" class="hidden md:flex p-3.5 text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition border-2 border-slate-300" title="На весь екран">
+                <i class="fas fa-expand text-xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- НАВІГАЦІЯ ПО ЗАВДАННЯХ УРОКУ -->
+    <nav class="bg-white/95 border-b border-slate-300 px-4 md:px-8 py-2.5 flex items-center gap-2 overflow-x-auto shrink-0 z-10">
+        <span class="text-base font-extrabold text-slate-500 mr-1 shrink-0">Навігація:</span>
+        <button onclick="scrollToSection('sec-1-4')" class="px-4 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-950 border border-sky-300 font-extrabold text-base md:text-lg shrink-0 transition">1–4. Повторення та формули</button>
+        <button onclick="scrollToSection('sec-5')" class="px-4 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border border-indigo-300 font-extrabold text-base md:text-lg shrink-0 transition">5. Завдання 5.1 – 5.6 (графіки та схеми)</button>
+        <button onclick="scrollToSection('sec-6')" class="px-4 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-950 border border-rose-300 font-extrabold text-base md:text-lg shrink-0 transition">6. Задачі 6.1 – 6.5</button>
+    </nav>
+
+    <!-- ОСНОВНА РОБОЧА ОБЛАСТЬ ЗІ СКРОЛІНГОМ -->
+    <main id="main-scroll" class="flex-grow overflow-y-auto p-4 md:p-8 flex flex-col items-center max-w-[1320px] mx-auto w-full space-y-8 pb-28">
+
+        <!-- ЗАВДАННЯ 1–4 (Скріншот 1) -->
+        <section id="sec-1-4" class="physics-board rounded-3xl p-6 md:p-10 w-full flex flex-col gap-7">
+            
+            <!-- Пункти 1 та 2 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 flex items-start gap-4">
+                    <span class="text-2xl md:text-3xl font-black text-slate-900">1.</span>
+                    <p class="text-2xl md:text-3xl font-bold text-slate-900 leading-snug">Налаштуйся на активну роботу на уроці.</p>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 flex items-start gap-4">
+                    <span class="text-2xl md:text-3xl font-black text-slate-900">2.</span>
+                    <p class="text-2xl md:text-3xl font-bold text-slate-900 leading-snug">Попрацюй за методикою перевірки домашнього завдання (с. 49).</p>
+                </div>
+            </div>
+
+            <!-- Пункт 3: Робота в парі -->
+            <div class="space-y-5">
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-start gap-3 leading-snug">
+                    <span>3.</span>
+                    <span>Робота в парі. Дайте відповіді на запитання. Уважно послухайте й доповніть відповіді одне одного.</span>
+                </h2>
+
+                <div class="grid grid-cols-1 gap-4">
+                    <!-- 3.1 -->
+                    <div class="bg-white border-2 border-sky-200 rounded-2xl p-6 space-y-4">
+                        <p class="text-2xl md:text-3xl font-extrabold text-slate-900 flex items-start gap-3">
+                            <span class="text-3xl text-sky-600">•</span> Що називають імпульсом тіла?
+                        </p>
+                        <button onclick="revealBlock(this)" class="w-full notebook-grid bg-slate-50 hover:bg-sky-50 min-h-[70px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-sky-400 transition">
+                            <span class="text-xl md:text-2xl font-bold text-sky-900 bg-white px-6 py-2 rounded-lg shadow-sm">
+                                <i class="fa-solid fa-eye mr-2"></i> Перевірити відповідь
+                            </span>
+                        </button>
+                        <div class="hidden bg-sky-50 border-2 border-sky-300 text-sky-950 p-5 rounded-xl text-2xl font-bold leading-relaxed">
+                            <strong>Імпульс тіла ($\vec{p}$)</strong> — це векторна фізична величина, яка дорівнює добутку маси тіла на швидкість його руху: $\vec{p} = m\vec{v}$. Напрямок імпульсу збігається з напрямком швидкості руху тіла.
+                        </div>
+                    </div>
+
+                    <!-- 3.2 -->
+                    <div class="bg-white border-2 border-sky-200 rounded-2xl p-6 space-y-4">
+                        <p class="text-2xl md:text-3xl font-extrabold text-slate-900 flex items-start gap-3">
+                            <span class="text-3xl text-sky-600">•</span> Що називають замкненою системою?
+                        </p>
+                        <button onclick="revealBlock(this)" class="w-full notebook-grid bg-slate-50 hover:bg-sky-50 min-h-[70px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-sky-400 transition">
+                            <span class="text-xl md:text-2xl font-bold text-sky-900 bg-white px-6 py-2 rounded-lg shadow-sm">
+                                <i class="fa-solid fa-eye mr-2"></i> Перевірити відповідь
+                            </span>
+                        </button>
+                        <div class="hidden bg-sky-50 border-2 border-sky-300 text-sky-950 p-5 rounded-xl text-2xl font-bold leading-relaxed">
+                            <strong>Замкненою (ізольованою) системою тіл</strong> називають систему, на тіла якої не діють зовнішні сили, а будь-які зміни стану системи є результатом дії внутрішніх сил.
+                        </div>
+                    </div>
+
+                    <!-- 3.3 -->
+                    <div class="bg-white border-2 border-sky-200 rounded-2xl p-6 space-y-4">
+                        <p class="text-2xl md:text-3xl font-extrabold text-slate-900 flex items-start gap-3">
+                            <span class="text-3xl text-sky-600">•</span> Як формулюють закон збереження імпульсу?
+                        </p>
+                        <button onclick="revealBlock(this)" class="w-full notebook-grid bg-slate-50 hover:bg-sky-50 min-h-[70px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-sky-400 transition">
+                            <span class="text-xl md:text-2xl font-bold text-sky-900 bg-white px-6 py-2 rounded-lg shadow-sm">
+                                <i class="fa-solid fa-eye mr-2"></i> Перевірити відповідь
+                            </span>
+                        </button>
+                        <div class="hidden bg-sky-50 border-2 border-sky-300 text-sky-950 p-5 rounded-xl text-2xl font-bold leading-relaxed">
+                            <strong>Закон збереження імпульсу:</strong> у замкненій системі тіл векторна сума імпульсів тіл до взаємодії дорівнює векторній сумі імпульсів тіл після взаємодії.
+                        </div>
+                    </div>
+
+                    <!-- 3.4 -->
+                    <div class="bg-white border-2 border-sky-200 rounded-2xl p-6 space-y-4">
+                        <p class="text-2xl md:text-3xl font-extrabold text-slate-900 flex items-start gap-3">
+                            <span class="text-3xl text-sky-600">•</span> У яких випадках виконується закон збереження імпульсу? Коли цей закон можна застосовувати з невеликою похибкою?
+                        </p>
+                        <button onclick="revealBlock(this)" class="w-full notebook-grid bg-slate-50 hover:bg-sky-50 min-h-[70px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-sky-400 transition">
+                            <span class="text-xl md:text-2xl font-bold text-sky-900 bg-white px-6 py-2 rounded-lg shadow-sm">
+                                <i class="fa-solid fa-eye mr-2"></i> Перевірити відповідь
+                            </span>
+                        </button>
+                        <div class="hidden bg-sky-50 border-2 border-sky-300 text-sky-950 p-5 rounded-xl text-2xl font-bold leading-relaxed space-y-2">
+                            <p>• <strong>Виконується точно:</strong> коли система тіл є замкненою (зовнішні сили відсутні або їхня дія повністю скомпенсована).</p>
+                            <p>• <strong>Можна застосовувати з невеликою похибкою:</strong> коли зовнішні сили діють, але вони значно менші за внутрішні сили взаємодії (наприклад, під час зіткнення куль, пострілу, вибуху, стрибка з човна).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Пункт 4: Запиши формули обчислення -->
+            <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl p-6 md:p-8 space-y-6">
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-start gap-3">
+                    <span>4.</span> Запиши формули обчислення:
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- 4.1 густини речовини -->
+                    <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                        <p class="text-2xl font-extrabold text-slate-800 text-center">густини речовини</p>
+                        <button onclick="revealBlock(this)" class="w-full notebook-grid bg-white hover:bg-indigo-50 min-h-[96px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-indigo-400 transition">
+                            <span class="text-xl font-bold text-indigo-800 bg-white px-4 py-1.5 rounded-lg shadow-sm">Показати формулу</span>
+                        </button>
+                        <div class="hidden bg-indigo-50 border-2 border-indigo-300 rounded-xl p-4 text-center text-3xl font-black text-indigo-950">
+                            $$\rho = \frac{m}{V}$$
+                        </div>
+                    </div>
+
+                    <!-- 4.2 імпульсу тіла -->
+                    <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                        <p class="text-2xl font-extrabold text-slate-800 text-center">імпульсу тіла</p>
+                        <button onclick="revealBlock(this)" class="w-full notebook-grid bg-white hover:bg-indigo-50 min-h-[96px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-indigo-400 transition">
+                            <span class="text-xl font-bold text-indigo-800 bg-white px-4 py-1.5 rounded-lg shadow-sm">Показати формулу</span>
+                        </button>
+                        <div class="hidden bg-indigo-50 border-2 border-indigo-300 rounded-xl p-4 text-center text-3xl font-black text-indigo-950">
+                            $$\vec{p} = m\vec{v} \quad (p = mv)$$
+                        </div>
+                    </div>
+
+                    <!-- 4.3 закону збереження імпульсу -->
+                    <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                        <p class="text-2xl font-extrabold text-slate-800 text-center">закону збереження імпульсу</p>
+                        <button onclick="revealBlock(this)" class="w-full notebook-grid bg-white hover:bg-indigo-50 min-h-[96px] rounded-xl flex items-center justify-center cursor-pointer border-2 border-dashed border-indigo-400 transition">
+                            <span class="text-xl font-bold text-indigo-800 bg-white px-4 py-1.5 rounded-lg shadow-sm">Показати формулу</span>
+                        </button>
+                        <div class="hidden bg-indigo-50 border-2 border-indigo-300 rounded-xl p-4 text-center text-2xl font-black text-indigo-950">
+                            $$m_1\vec{v}_1 + m_2\vec{v}_2 = m_1\vec{v}_1' + m_2\vec{v}_2'$$
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЗАВДАННЯ 5: 5.1 – 5.6 (Скріншот 1 та Скріншот 2 з точним графіком і малюнком кульок) -->
+        <section id="sec-5" class="physics-board rounded-3xl p-6 md:p-10 w-full flex flex-col gap-8">
+            <h2 class="text-3xl md:text-4xl font-black text-slate-900 flex items-center gap-3 border-b-2 border-slate-200 pb-4">
+                <span class="text-indigo-600">5.</span> Виконай завдання.
+            </h2>
+
+            <!-- Завдання 5.1 -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-5">
+                <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed">
+                    5.1. Перша кулька масою $800\ \text{г}$ рухається зі швидкістю $20\ \frac{\text{м}}{\text{с}}$, а друга кулька масою $2\ \text{кг}$ рухається зі швидкістю $17\ \frac{\text{км}}{\text{год}}$. Яка кулька має більший імпульс? Обґрунтуй свою відповідь.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="text-2xl font-bold text-slate-700 mr-2">Обери відповідь:</span>
+                    <button onclick="checkChoice('5.1', true, this)" class="choice-5-1 btn-interactive bg-white hover:bg-sky-50 border-2 border-slate-300 text-slate-900 font-extrabold text-xl md:text-2xl px-6 py-3 rounded-xl">Перша кулька</button>
+                    <button onclick="checkChoice('5.1', false, this)" class="choice-5-1 btn-interactive bg-white hover:bg-sky-50 border-2 border-slate-300 text-slate-900 font-extrabold text-xl md:text-2xl px-6 py-3 rounded-xl">Друга кулька</button>
+                    <button onclick="checkChoice('5.1', false, this)" class="choice-5-1 btn-interactive bg-white hover:bg-sky-50 border-2 border-slate-300 text-slate-900 font-extrabold text-xl md:text-2xl px-6 py-3 rounded-xl">Імпульси однакові</button>
+                    <button onclick="toggleSolution('sol-51')" class="ml-auto btn-interactive bg-slate-800 hover:bg-slate-700 text-white font-bold text-xl px-6 py-3 rounded-xl">
+                        <i class="fa-solid fa-eye mr-2"></i> Обґрунтування та розрахунок
+                    </button>
+                </div>
+
+                <div id="sol-51" class="hidden bg-white border-2 border-indigo-400 rounded-2xl p-6 text-2xl font-bold space-y-3 leading-relaxed">
+                    <p>1) Переведемо дані в одиниці СІ:</p>
+                    <p class="pl-4">• Для першої кульки: $m_1 = 800\ \text{г} = 0,8\ \text{кг}$, $v_1 = 20\ \frac{\text{м}}{\text{с}}$.</p>
+                    <p class="pl-4">• Для другої кульки: $m_2 = 2\ \text{кг}$, $v_2 = 17\ \frac{\text{км}}{\text{год}} = \frac{17 \cdot 1000\ \text{м}}{3600\ \text{с}} \approx 4,72\ \frac{\text{м}}{\text{с}}$.</p>
+                    <p>2) Обчислимо модулі імпульсів кульок за формулою $p = mv$:</p>
+                    <p class="pl-4">• $p_1 = 0,8\ \text{кг} \cdot 20\ \frac{\text{м}}{\text{с}} = 16\ \text{кг}\cdot\frac{\text{м}}{\text{с}}$;</p>
+                    <p class="pl-4">• $p_2 = 2\ \text{кг} \cdot 4,72\ \frac{\text{м}}{\text{с}} \approx 9,44\ \text{кг}\cdot\frac{\text{м}}{\text{с}}$.</p>
+                    <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 text-emerald-950 font-black">
+                        Відповідь: більший імпульс має перша кулька ($16\ \text{кг}\cdot\frac{\text{м}}{\text{с}} > 9,44\ \text{кг}\cdot\frac{\text{м}}{\text{с}}$).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Завдання 5.2 -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-5">
+                <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed">
+                    5.2. Дві кульки однакового об’єму рухаються з однаковою швидкістю. Обґрунтуй, яка кулька має більший імпульс, якщо перша кулька виготовлена із заліза, а друга — з алюмінію.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="text-2xl font-bold text-slate-700 mr-2">Обери відповідь:</span>
+                    <button onclick="checkChoice('5.2', true, this)" class="choice-5-2 btn-interactive bg-white hover:bg-sky-50 border-2 border-slate-300 text-slate-900 font-extrabold text-xl md:text-2xl px-6 py-3 rounded-xl">Перша (із заліза)</button>
+                    <button onclick="checkChoice('5.2', false, this)" class="choice-5-2 btn-interactive bg-white hover:bg-sky-50 border-2 border-slate-300 text-slate-900 font-extrabold text-xl md:text-2xl px-6 py-3 rounded-xl">Друга (з алюмінію)</button>
+                    <button onclick="toggleSolution('sol-52')" class="ml-auto btn-interactive bg-slate-800 hover:bg-slate-700 text-white font-bold text-xl px-6 py-3 rounded-xl">
+                        <i class="fa-solid fa-eye mr-2"></i> Обґрунтування
+                    </button>
+                </div>
+
+                <div id="sol-52" class="hidden bg-white border-2 border-indigo-400 rounded-2xl p-6 text-2xl font-bold space-y-3 leading-relaxed">
+                    <p>• За умовою об’єми та швидкості кульок однакові: $V_1 = V_2 = V$, $v_1 = v_2 = v$.</p>
+                    <p>• Маса тіла визначається за формулою $m = \rho V$. Густина заліза ($\rho_{\text{зал}} = 7800\ \frac{\text{кг}}{\text{м}^3}$) більша за густину алюмінію ($\rho_{\text{ал}} = 2700\ \frac{\text{кг}}{\text{м}^3}$), тому за однакового об’єму маса залізної кульки більша: $m_1 > m_2$.</p>
+                    <p>• Оскільки $p = mv$ і $v_1 = v_2$, то більший імпульс має кулька з більшою масою.</p>
+                    <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 text-emerald-950 font-black">
+                        Відповідь: більший імпульс має перша кулька (виготовлена із заліза).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Завдання 5.3 з ТОЧНИМ МІЛІМЕТРОВИМ ГРАФІКОМ ЗА ЗРАЗКОМ СКРІНШОТА -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-5">
+                <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed">
+                    5.3. На рисунку зображено графіки залежності імпульсу тіла від швидкості руху для трьох різних тіл. Поясни, яке з тіл має найбільшу масу.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Точний SVG-графік p(v) на міліметровому папері за зразком зі скріна 2 -->
+                    <div class="lg:col-span-6 bg-white border-2 border-slate-400 rounded-2xl p-4 flex flex-col items-center">
+                        <svg viewBox="0 0 420 340" class="w-full max-w-[410px] h-auto">
+                            <defs>
+                                <!-- Дрібна міліметрова сітка (крок 5px) -->
+                                <pattern id="mmMinor" width="5" height="5" patternUnits="userSpaceOnUse">
+                                    <path d="M 5 0 L 0 0 0 5" fill="none" stroke="#cbd5e1" stroke-width="0.6"/>
+                                </pattern>
+                                <!-- Основна клітинка сітки (крок 25px) -->
+                                <pattern id="mmMajor" width="25" height="25" patternUnits="userSpaceOnUse">
+                                    <rect width="25" height="25" fill="url(#mmMinor)"/>
+                                    <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#94a3b8" stroke-width="1.1"/>
+                                </pattern>
+                            </defs>
+
+                            <!-- Поле міліметрівки -->
+                            <rect x="25" y="15" width="375" height="300" fill="url(#mmMajor)" stroke="#94a3b8" stroke-width="1.2"/>
+
+                            <!-- Вертикальна вісь p (x = 75) -->
+                            <line x1="75" y1="305" x2="75" y2="30" stroke="#0f172a" stroke-width="2.2"/>
+                            <polygon points="75,20 70,34 80,34" fill="#0f172a"/>
+                            <text x="52" y="42" font-family="serif" font-style="italic" font-weight="bold" font-size="24" fill="#0f172a">p</text>
+
+                            <!-- Горизонтальна вісь v (y = 290) -->
+                            <line x1="60" y1="290" x2="380" y2="290" stroke="#0f172a" stroke-width="2.2"/>
+                            <polygon points="390,290 376,285 376,295" fill="#0f172a"/>
+                            <text x="362" y="311" font-family="serif" font-style="italic" font-weight="bold" font-size="24" fill="#0f172a">v</text>
+
+                            <!-- Початок координат 0 -->
+                            <text x="53" y="311" font-family="serif" font-weight="bold" font-size="22" fill="#0f172a">0</text>
+
+                            <!-- Пряма 3 (найкрутіша: від (75,290) до (190,90)) -->
+                            <line x1="75" y1="290" x2="190" y2="90" stroke="#0f172a" stroke-width="2.6"/>
+                            <text x="164" y="106" font-family="serif" font-weight="bold" font-size="24" fill="#0f172a">3</text>
+
+                            <!-- Пряма 2 (середня: від (75,290) до (305,90)) -->
+                            <line x1="75" y1="290" x2="305" y2="90" stroke="#0f172a" stroke-width="2.6"/>
+                            <text x="275" y="106" font-family="serif" font-weight="bold" font-size="24" fill="#0f172a">2</text>
+
+                            <!-- Пряма 1 (полога: від (75,290) до (340,210)) -->
+                            <line x1="75" y1="290" x2="340" y2="210" stroke="#0f172a" stroke-width="2.6"/>
+                            <text x="322" y="242" font-family="serif" font-weight="bold" font-size="24" fill="#0f172a">1</text>
+
+                            <!-- Допоміжна пунктирна лінія однакової швидкості v_0 (вмикається кнопкою) -->
+                            <g id="graph-helper" class="hidden">
+                                <line x1="175" y1="290" x2="175" y2="115" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="6,4"/>
+                                <text x="170" y="312" font-family="serif" font-style="italic" font-weight="bold" font-size="20" fill="#e11d48">v<tspan baseline-shift="sub" font-size="14">0</tspan></text>
+                                <!-- Точки на прямих 1, 2, 3 -->
+                                <circle cx="175" cy="260" r="5" fill="#e11d48"/>
+                                <line x1="75" y1="260" x2="175" y2="260" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4,4"/>
+                                <text x="48" y="266" font-family="serif" font-weight="bold" font-size="18" fill="#e11d48">p<tspan baseline-shift="sub" font-size="13">1</tspan></text>
+
+                                <circle cx="175" cy="203" r="5" fill="#e11d48"/>
+                                <line x1="75" y1="203" x2="175" y2="203" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4,4"/>
+                                <text x="48" y="209" font-family="serif" font-weight="bold" font-size="18" fill="#e11d48">p<tspan baseline-shift="sub" font-size="13">2</tspan></text>
+
+                                <circle cx="175" cy="116" r="5" fill="#e11d48"/>
+                                <line x1="75" y1="116" x2="175" y2="116" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4,4"/>
+                                <text x="48" y="122" font-family="serif" font-weight="bold" font-size="18" fill="#e11d48">p<tspan baseline-shift="sub" font-size="13">3</tspan></text>
+                            </g>
+                        </svg>
+                        <button onclick="document.getElementById('graph-helper').classList.toggle('hidden')" class="mt-2 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 font-bold text-lg px-4 py-1.5 rounded-xl transition">
+                            <i class="fa-solid fa-ruler-combined mr-2"></i> Провести лінію однакової швидкості $v_0$
+                        </button>
+                    </div>
+
+                    <!-- Вибір відповіді та пояснення -->
+                    <div class="lg:col-span-6 space-y-5">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="text-2xl font-bold text-slate-700 w-full">Яке з тіл має найбільшу масу?</span>
+                            <button onclick="checkChoice('5.3', false, this)" class="choice-5-3 btn-interactive bg-white hover:bg-sky-50 border-2 border-slate-300 text-slate-900 font-black text-2xl px-7 py-3 rounded-xl">Тіло 1</button>
+                            <button onclick="checkChoice('5.3', false, this)" class="choice-5-3 btn-interactive bg-white hover:bg-sky-50 border-2 border-slate-300 text-slate-900 font-black text-2xl px-7 py-3 rounded-xl">Тіло 2</button>
+                            <button onclick="checkChoice('5.3', true, this)" class="choice-5-3 btn-interactive bg-white hover:bg-sky-50 border-2 border-slate-300 text-slate-900 font-black text-2xl px-7 py-3 rounded-xl">Тіло 3</button>
+                        </div>
+
+                        <button onclick="toggleSolution('sol-53')" class="w-full btn-interactive bg-slate-800 hover:bg-slate-700 text-white font-bold text-xl px-6 py-3.5 rounded-xl">
+                            <i class="fa-solid fa-eye mr-2"></i> Показати детальне пояснення
+                        </button>
+
+                        <div id="sol-53" class="hidden bg-white border-2 border-indigo-400 rounded-2xl p-6 text-2xl font-bold space-y-3 leading-relaxed">
+                            <p>• Імпульс тіла визначається за формулою $p = mv$, звідки маса тіла $m = \frac{p}{v}$.</p>
+                            <p>• Якщо обрати однакове значення швидкості $v_0$ для всіх трьох тіл (вертикальна пунктирна лінія на графіку), то бачимо, що найбільше значення імпульсу має графік <strong>3</strong> ($p_3 > p_2 > p_1$).</p>
+                            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 text-emerald-950 font-black">
+                                Відповідь: найбільшу масу має тіло 3 ($m_3 > m_2 > m_1$).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Завдання 5.4 -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-5">
+                <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed">
+                    5.4. Тіло масою $600\ \text{г}$, що рухається зі швидкістю $2\ \frac{\text{м}}{\text{с}}$, зіштовхується з нерухомим тілом масою $400\ \text{г}$. На скільки змінився імпульс системи із цих двох тіл?
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4 bg-white p-5 rounded-2xl border border-slate-300 text-2xl font-bold">
+                    <span>Відповідь: $\Delta p =$</span>
+                    <input type="number" step="0.1" id="ans-54" placeholder="..." class="input-box w-36 text-3xl">
+                    <span>$\text{кг}\cdot\frac{\text{м}}{\text{с}}$</span>
+                    <div class="flex flex-wrap gap-3 ml-auto">
+                        <button onclick="checkTask('ans-54', 0, 'sol-54')" class="btn-interactive bg-sky-600 hover:bg-sky-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">Перевірити</button>
+                        <button onclick="toggleSolution('sol-54')" class="btn-interactive bg-slate-800 hover:bg-slate-700 text-white font-bold text-xl px-6 py-3 rounded-xl">Пояснення</button>
+                    </div>
+                </div>
+
+                <div id="sol-54" class="hidden bg-white border-2 border-indigo-400 rounded-2xl p-6 text-2xl font-bold space-y-2 leading-relaxed">
+                    <p>• Два тіла утворюють <strong>замкнену систему</strong> (зовнішні сили у горизонтальному напрямку скомпенсовані).</p>
+                    <p>• За законом збереження імпульсу сумарний імпульс замкненої системи тіл не змінюється під час будь-яких взаємодій між ними ($\vec{p}_{\text{до}} = \vec{p}_{\text{після}}$).</p>
+                    <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 text-emerald-950 font-black">
+                        Відповідь: імпульс системи не змінився, тобто змінився на $0$.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Завдання 5.5 -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-5">
+                <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed">
+                    5.5. Стрілець масою $80\ \text{кг}$, стоячи на місці, стріляє з лука стрілою масою $30\ \text{г}$ зі швидкістю $80\ \frac{\text{м}}{\text{с}}$. Визнач, чому дорівнює сумарний імпульс системи <em>стрілок — стріла</em> після пострілу.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4 bg-white p-5 rounded-2xl border border-slate-300 text-2xl font-bold">
+                    <span>Відповідь: $p_{\text{заг}} =$</span>
+                    <input type="number" step="0.1" id="ans-55" placeholder="..." class="input-box w-36 text-3xl">
+                    <span>$\text{кг}\cdot\frac{\text{м}}{\text{с}}$</span>
+                    <div class="flex flex-wrap gap-3 ml-auto">
+                        <button onclick="checkTask('ans-55', 0, 'sol-55')" class="btn-interactive bg-sky-600 hover:bg-sky-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">Перевірити</button>
+                        <button onclick="toggleSolution('sol-55')" class="btn-interactive bg-slate-800 hover:bg-slate-700 text-white font-bold text-xl px-6 py-3 rounded-xl">Пояснення</button>
+                    </div>
+                </div>
+
+                <div id="sol-55" class="hidden bg-white border-2 border-indigo-400 rounded-2xl p-6 text-2xl font-bold space-y-2 leading-relaxed">
+                    <p>• До пострілу стрілець і стріла перебували у стані спокою ($v_1 = 0$, $v_2 = 0$), отже, початковий сумарний імпульс системи «стрілок — стріла» дорівнював нулю: $\vec{p}_0 = 0$.</p>
+                    <p>• За законом збереження імпульсу після пострілу сумарний векторний імпульс системи також дорівнює нулю: $\vec{p}_{\text{стрільця}} + \vec{p}_{\text{стріли}} = 0$ (імпульс стрільця дорівнює за модулем імпульсу стріли $2,4\ \text{кг}\cdot\frac{\text{м}}{\text{с}}$, але напрямлений у протилежний бік).</p>
+                    <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 text-emerald-950 font-black">
+                        Відповідь: сумарний імпульс системи після пострілу дорівнює $0$.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Завдання 5.6 з МАЛЮНКОМ ЧОТИРЬОХ КУЛЬОК А, Б, В, Г ТА ТАБЛИЦЕЮ 1-2-3-4 -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-6">
+                <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed">
+                    5.6. Чотири кульки різної маси рухаються з певними швидкостями. На рисунку зазначено маси кульок та швидкості їхнього руху. Розташуй ці кульки за збільшенням значень імпульсів тіл.
+                </p>
+
+                <!-- Точна схема кульок А, Б, В, Г за зразком зі скріншота 2 -->
+                <div class="bg-white border-2 border-slate-300 rounded-2xl p-4 md:p-6 flex flex-col items-center">
+                    <svg viewBox="0 0 760 190" class="w-full max-w-[740px] h-auto">
+                        <!-- Кулька А: маса m, вектор 3v вліво-вгору -->
+                        <g transform="translate(95, 115)">
+                            <line x1="-15" y1="-15" x2="-48" y2="-48" stroke="#0f172a" stroke-width="2.2"/>
+                            <polygon points="-54,-54 -41,-49 -49,-41" fill="#0f172a"/>
+                            <text x="-42" y="-58" font-family="serif" font-style="italic" font-weight="bold" font-size="24" fill="#0f172a"><tspan font-style="normal">3</tspan>v</text>
+                            <circle cx="0" cy="0" r="24" fill="#9ca3af" stroke="#374151" stroke-width="1.8"/>
+                            <text x="0" y="7" text-anchor="middle" font-family="serif" font-style="italic" font-weight="bold" font-size="23" fill="#0f172a">m</text>
+                            <text x="0" y="54" text-anchor="middle" font-family="serif" font-weight="bold" font-size="25" fill="#0f172a">А</text>
+                        </g>
+
+                        <!-- Кулька Б: маса m, вектор 4v вертикально вгору -->
+                        <g transform="translate(275, 115)">
+                            <line x1="0" y1="-24" x2="0" y2="-68" stroke="#0f172a" stroke-width="2.2"/>
+                            <polygon points="0,-76 -5,-64 5,-64" fill="#0f172a"/>
+                            <text x="8" y="-58" font-family="serif" font-style="italic" font-weight="bold" font-size="24" fill="#0f172a"><tspan font-style="normal">4</tspan>v</text>
+                            <circle cx="0" cy="0" r="24" fill="#9ca3af" stroke="#374151" stroke-width="1.8"/>
+                            <text x="0" y="7" text-anchor="middle" font-family="serif" font-style="italic" font-weight="bold" font-size="23" fill="#0f172a">m</text>
+                            <text x="26" y="54" text-anchor="middle" font-family="serif" font-weight="bold" font-size="25" fill="#0f172a">Б</text>
+                        </g>
+
+                        <!-- Кулька В: маса 5m, вектор v вгору-вправо -->
+                        <g transform="translate(465, 115)">
+                            <line x1="12" y1="-20" x2="36" y2="-62" stroke="#0f172a" stroke-width="2.2"/>
+                            <polygon points="40,-69 30,-61 38,-56" fill="#0f172a"/>
+                            <text x="38" y="-44" font-family="serif" font-style="italic" font-weight="bold" font-size="24" fill="#0f172a">v</text>
+                            <circle cx="0" cy="0" r="24" fill="#9ca3af" stroke="#374151" stroke-width="1.8"/>
+                            <text x="0" y="7" text-anchor="middle" font-family="serif" font-style="italic" font-weight="bold" font-size="22" fill="#0f172a"><tspan font-style="normal">5</tspan>m</text>
+                            <text x="26" y="54" text-anchor="middle" font-family="serif" font-weight="bold" font-size="25" fill="#0f172a">В</text>
+                        </g>
+
+                        <!-- Кулька Г: маса 3m, вектор 2v вправо-вгору -->
+                        <g transform="translate(650, 115)">
+                            <line x1="22" y1="-8" x2="66" y2="-22" stroke="#0f172a" stroke-width="2.2"/>
+                            <polygon points="74,-25 61,-26 64,-16" fill="#0f172a"/>
+                            <text x="38" y="-34" font-family="serif" font-style="italic" font-weight="bold" font-size="24" fill="#0f172a"><tspan font-style="normal">2</tspan>v</text>
+                            <circle cx="0" cy="0" r="24" fill="#d1d5db" stroke="#374151" stroke-width="1.8"/>
+                            <text x="0" y="7" text-anchor="middle" font-family="serif" font-style="italic" font-weight="bold" font-size="22" fill="#0f172a"><tspan font-style="normal">3</tspan>m</text>
+                            <text x="32" y="54" text-anchor="middle" font-family="serif" font-weight="bold" font-size="25" fill="#0f172a">Г</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Інтерактивна таблиця 1 | 2 | 3 | 4 як у зошиті -->
+                <div class="flex flex-col md:flex-row items-center justify-between gap-6 bg-white p-6 rounded-2xl border-2 border-slate-300">
+                    <div class="overflow-x-auto">
+                        <table class="border-collapse border-2 border-slate-800 text-center text-2xl font-black">
+                            <thead>
+                                <tr class="bg-slate-100">
+                                    <th class="border-2 border-slate-800 w-20 py-2">1</th>
+                                    <th class="border-2 border-slate-800 w-20 py-2">2</th>
+                                    <th class="border-2 border-slate-800 w-20 py-2">3</th>
+                                    <th class="border-2 border-slate-800 w-20 py-2">4</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="border-2 border-slate-800 p-1">
+                                        <select id="rank-1" class="w-full text-center text-2xl font-black bg-sky-50 text-sky-950 py-2 rounded outline-none cursor-pointer">
+                                            <option value="">?</option>
+                                            <option value="А">А</option>
+                                            <option value="Б">Б</option>
+                                            <option value="В">В</option>
+                                            <option value="Г">Г</option>
+                                        </select>
+                                    </td>
+                                    <td class="border-2 border-slate-800 p-1">
+                                        <select id="rank-2" class="w-full text-center text-2xl font-black bg-sky-50 text-sky-950 py-2 rounded outline-none cursor-pointer">
+                                            <option value="">?</option>
+                                            <option value="А">А</option>
+                                            <option value="Б">Б</option>
+                                            <option value="В">В</option>
+                                            <option value="Г">Г</option>
+                                        </select>
+                                    </td>
+                                    <td class="border-2 border-slate-800 p-1">
+                                        <select id="rank-3" class="w-full text-center text-2xl font-black bg-sky-50 text-sky-950 py-2 rounded outline-none cursor-pointer">
+                                            <option value="">?</option>
+                                            <option value="А">А</option>
+                                            <option value="Б">Б</option>
+                                            <option value="В">В</option>
+                                            <option value="Г">Г</option>
+                                        </select>
+                                    </td>
+                                    <td class="border-2 border-slate-800 p-1">
+                                        <select id="rank-4" class="w-full text-center text-2xl font-black bg-sky-50 text-sky-950 py-2 rounded outline-none cursor-pointer">
+                                            <option value="">?</option>
+                                            <option value="А">А</option>
+                                            <option value="Б">Б</option>
+                                            <option value="В">В</option>
+                                            <option value="Г">Г</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="checkRanking()" class="btn-interactive bg-sky-600 hover:bg-sky-700 text-white font-black text-xl px-6 py-3.5 rounded-xl shadow">
+                            Перевірити порядок
+                        </button>
+                        <button onclick="toggleSolution('sol-56')" class="btn-interactive bg-slate-800 hover:bg-slate-700 text-white font-bold text-xl px-6 py-3.5 rounded-xl">
+                            <i class="fa-solid fa-eye mr-2"></i> Пояснення
+                        </button>
+                    </div>
+                </div>
+
+                <div id="rank-feedback" class="hidden p-4 rounded-xl text-2xl font-black"></div>
+
+                <div id="sol-56" class="hidden bg-white border-2 border-indigo-400 rounded-2xl p-6 text-2xl font-bold space-y-2 leading-relaxed">
+                    <p>Обчислимо модуль імпульсу кожної кульки ($p = mv$):</p>
+                    <p class="pl-4">• <strong>А:</strong> $p_{\text{А}} = m \cdot 3v = 3mv$;</p>
+                    <p class="pl-4">• <strong>Б:</strong> $p_{\text{Б}} = m \cdot 4v = 4mv$;</p>
+                    <p class="pl-4">• <strong>В:</strong> $p_{\text{В}} = 5m \cdot v = 5mv$;</p>
+                    <p class="pl-4">• <strong>Г:</strong> $p_{\text{Г}} = 3m \cdot 2v = 6mv$.</p>
+                    <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 text-emerald-950 font-black">
+                        За збільшенням імпульсів ($3mv < 4mv < 5mv < 6mv$): 1 — А, 2 — Б, 3 — В, 4 — Г.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЗАВДАННЯ 6: РОЗВ'ЯЖИ ЗАДАЧІ 6.1 – 6.5 (Скріншот 2 та Скріншот 3) -->
+        <section id="sec-6" class="physics-board rounded-3xl p-6 md:p-10 w-full flex flex-col gap-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-slate-200 pb-4">
+                <h2 class="text-3xl md:text-4xl font-black text-slate-900 flex items-start gap-3">
+                    <span class="text-rose-600">6.</span> Розв’яжи задачі, послуговуючись алгоритмом (с. 49).
+                </h2>
+                <span class="bg-rose-100 text-rose-900 font-extrabold px-4 py-1.5 rounded-full text-base md:text-lg">
+                    Перемикай задачі 6.1 – 6.5
+                </span>
+            </div>
+
+            <!-- Вкладки задач 6.1 – 6.5 -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <button onclick="switchTaskSlide('slide-61', this)" class="task-slide-btn active bg-rose-600 text-white border-2 border-rose-600 font-black text-xl md:text-2xl py-3 px-3 rounded-2xl shadow-sm transition">6.1</button>
+                <button onclick="switchTaskSlide('slide-62', this)" class="task-slide-btn bg-white hover:bg-rose-50 text-slate-800 border-2 border-slate-300 font-black text-xl md:text-2xl py-3 px-3 rounded-2xl transition">6.2</button>
+                <button onclick="switchTaskSlide('slide-63', this)" class="task-slide-btn bg-white hover:bg-rose-50 text-slate-800 border-2 border-slate-300 font-black text-xl md:text-2xl py-3 px-3 rounded-2xl transition">6.3</button>
+                <button onclick="switchTaskSlide('slide-64', this)" class="task-slide-btn bg-white hover:bg-rose-50 text-slate-800 border-2 border-slate-300 font-black text-xl md:text-2xl py-3 px-3 rounded-2xl transition">6.4</button>
+                <button onclick="switchTaskSlide('slide-65', this)" class="task-slide-btn bg-white hover:bg-rose-50 text-slate-800 border-2 border-slate-300 font-black text-xl md:text-2xl py-3 px-3 rounded-2xl transition">6.5</button>
+            </div>
+
+            <!-- ЗАДАЧА 6.1 -->
+            <div id="slide-61" class="task-slide-panel bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-6">
+                <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed">
+                    6.1. Залізна кулька об’ємом $500\ \text{см}^3$ рухається зі швидкістю $108\ \frac{\text{км}}{\text{год}}$. Визнач імпульс цієї кульки.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4 bg-white p-5 rounded-2xl border border-slate-300 text-2xl font-bold">
+                    <span>Відповідь: $p =$</span>
+                    <input type="number" step="0.1" id="ans-61" placeholder="..." class="input-box w-40 text-3xl">
+                    <span>$\text{кг}\cdot\frac{\text{м}}{\text{с}}$</span>
+                    <div class="flex flex-wrap gap-3 ml-auto">
+                        <button onclick="checkTask('ans-61', 117, 'sol-61')" class="btn-interactive bg-sky-600 hover:bg-sky-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">Перевірити</button>
+                        <button onclick="toggleSolution('sol-61')" class="btn-interactive bg-slate-800 hover:bg-slate-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">
+                            <i class="fa-solid fa-file-pen mr-2"></i> Повне розв’язання
+                        </button>
+                    </div>
+                </div>
+
+                <div id="sol-61" class="hidden bg-white border-2 border-sky-400 rounded-2xl p-6 md:p-8 text-2xl font-bold shadow-md">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-5 border-b-2 lg:border-b-0 lg:border-r-2 border-slate-400 pr-4 space-y-4">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="space-y-2">
+                                    <p class="text-sky-700 font-black border-b border-slate-300 pb-1">Дано:</p>
+                                    <p>$V = 500\ \text{см}^3$</p>
+                                    <p>$v = 108\ \frac{\text{км}}{\text{год}}$</p>
+                                    <p>$\rho = 7800\ \frac{\text{кг}}{\text{м}^3}$</p>
+                                </div>
+                                <div class="space-y-2 border-l border-slate-300 pl-3">
+                                    <p class="text-indigo-700 font-black border-b border-slate-300 pb-1">СІ:</p>
+                                    <p>$0,0005\ \text{м}^3$</p>
+                                    <p>$30\ \frac{\text{м}}{\text{с}}$</p>
+                                    <p>$7800\ \frac{\text{кг}}{\text{м}^3}$</p>
+                                </div>
+                            </div>
+                            <div class="border-t-2 border-slate-400 pt-3">
+                                <p>$p - ?$</p>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 space-y-3">
+                            <p class="text-sky-700 font-black">Розв’язання:</p>
+                            <p>1) Визначимо масу залізної кульки: $m = \rho V$.</p>
+                            <p class="pl-4">$m = 7800\ \frac{\text{кг}}{\text{м}^3} \cdot 0,0005\ \text{м}^3 = 3,9\ \text{кг}$.</p>
+                            <p>2) Обчислимо імпульс кульки: $p = mv$.</p>
+                            <p class="pl-4">$p = 3,9\ \text{кг} \cdot 30\ \frac{\text{м}}{\text{с}} = 117\ \text{кг}\cdot\frac{\text{м}}{\text{с}}$.</p>
+                            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 mt-4 text-emerald-900 font-black">
+                                Відповідь: $p = 117\ \text{кг}\cdot\frac{\text{м}}{\text{с}}$.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ЗАДАЧА 6.2 -->
+            <div id="slide-62" class="task-slide-panel hidden bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-6">
+                <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed">
+                    6.2. Перше тіло масою $400\ \text{г}$ рухається зі швидкістю $72\ \frac{\text{км}}{\text{год}}$. З якою швидкістю має рухатися друге тіло масою $1,6\ \text{кг}$, щоб мати такий самий імпульс, як і перше тіло?
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4 bg-white p-5 rounded-2xl border border-slate-300 text-2xl font-bold">
+                    <span>Відповідь: $v_2 =$</span>
+                    <input type="number" step="0.1" id="ans-62" placeholder="..." class="input-box w-40 text-3xl">
+                    <span>$\frac{\text{м}}{\text{с}}$</span>
+                    <div class="flex flex-wrap gap-3 ml-auto">
+                        <button onclick="checkTask('ans-62', 5, 'sol-62')" class="btn-interactive bg-sky-600 hover:bg-sky-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">Перевірити</button>
+                        <button onclick="toggleSolution('sol-62')" class="btn-interactive bg-slate-800 hover:bg-slate-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">
+                            <i class="fa-solid fa-file-pen mr-2"></i> Повне розв’язання
+                        </button>
+                    </div>
+                </div>
+
+                <div id="sol-62" class="hidden bg-white border-2 border-sky-400 rounded-2xl p-6 md:p-8 text-2xl font-bold shadow-md">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-5 border-b-2 lg:border-b-0 lg:border-r-2 border-slate-400 pr-4 space-y-4">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="space-y-2">
+                                    <p class="text-sky-700 font-black border-b border-slate-300 pb-1">Дано:</p>
+                                    <p>$m_1 = 400\ \text{г}$</p>
+                                    <p>$v_1 = 72\ \frac{\text{км}}{\text{год}}$</p>
+                                    <p>$m_2 = 1,6\ \text{кг}$</p>
+                                    <p>$p_1 = p_2$</p>
+                                </div>
+                                <div class="space-y-2 border-l border-slate-300 pl-3">
+                                    <p class="text-indigo-700 font-black border-b border-slate-300 pb-1">СІ:</p>
+                                    <p>$0,4\ \text{кг}$</p>
+                                    <p>$20\ \frac{\text{м}}{\text{с}}$</p>
+                                    <p>$1,6\ \text{кг}$</p>
+                                    <p>$p_1 = p_2$</p>
+                                </div>
+                            </div>
+                            <div class="border-t-2 border-slate-400 pt-3">
+                                <p>$v_2 - ?$</p>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 space-y-3">
+                            <p class="text-sky-700 font-black">Розв’язання:</p>
+                            <p>1) За умовою модулі імпульсів тіл рівні: $p_1 = p_2$, тобто $m_1 v_1 = m_2 v_2$.</p>
+                            <p>2) Виразимо та обчислимо швидкість другого тіла:</p>
+                            <p class="pl-4">$v_2 = \frac{m_1 v_1}{m_2} = \frac{0,4\ \text{кг} \cdot 20\ \frac{\text{м}}{\text{с}}}{1,6\ \text{кг}} = \frac{8}{1,6} = 5\ \frac{\text{м}}{\text{с}}$ (або $18\ \frac{\text{км}}{\text{год}}$).</p>
+                            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 mt-4 text-emerald-900 font-black">
+                                Відповідь: $v_2 = 5\ \frac{\text{м}}{\text{с}}$ ($18\ \frac{\text{км}}{\text{год}}$).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ЗАДАЧА 6.3 -->
+            <div id="slide-63" class="task-slide-panel hidden bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-6">
+                <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed">
+                    6.3. Візок масою $35\ \text{кг}$, що рухається горизонтально зі швидкістю $20\ \frac{\text{м}}{\text{с}}$, наздоганяє другий візок масою $70\ \text{кг}$, що рухається в тому самому напрямку зі швидкістю $10\ \frac{\text{м}}{\text{с}}$, та зчіплюється з ним. Визнач швидкість руху візків після зчеплення.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4 bg-white p-5 rounded-2xl border border-slate-300 text-2xl font-bold">
+                    <span>Відповідь: $v \approx$</span>
+                    <input type="number" step="0.01" id="ans-63" placeholder="..." class="input-box w-40 text-3xl">
+                    <span>$\frac{\text{м}}{\text{с}}$</span>
+                    <div class="flex flex-wrap gap-3 ml-auto">
+                        <button onclick="checkTask('ans-63', 13.33, 'sol-63')" class="btn-interactive bg-sky-600 hover:bg-sky-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">Перевірити</button>
+                        <button onclick="toggleSolution('sol-63')" class="btn-interactive bg-slate-800 hover:bg-slate-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">
+                            <i class="fa-solid fa-file-pen mr-2"></i> Повне розв’язання
+                        </button>
+                    </div>
+                </div>
+
+                <div id="sol-63" class="hidden bg-white border-2 border-sky-400 rounded-2xl p-6 md:p-8 text-2xl font-bold shadow-md">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-4 border-b-2 lg:border-b-0 lg:border-r-2 border-slate-400 pr-4 space-y-3">
+                            <p class="text-sky-700 font-black border-b border-slate-300 pb-1">Дано:</p>
+                            <p>$m_1 = 35\ \text{кг}$</p>
+                            <p>$v_1 = 20\ \frac{\text{м}}{\text{с}}$</p>
+                            <p>$m_2 = 70\ \text{кг}$</p>
+                            <p>$v_2 = 10\ \frac{\text{м}}{\text{с}}$</p>
+                            <div class="border-t-2 border-slate-400 pt-3">
+                                <p>$v - ?$</p>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-8 space-y-3">
+                            <p class="text-sky-700 font-black">Розв’язання:</p>
+                            <p>Спрямуємо вісь $OX$ у напрямку руху візків. За законом збереження імпульсу:</p>
+                            <p class="pl-4">$m_1\vec{v}_1 + m_2\vec{v}_2 = (m_1 + m_2)\vec{v}$</p>
+                            <p>У проєкції на вісь $OX$ (обидва візки рухаються в один бік):</p>
+                            <p class="pl-4">$m_1 v_1 + m_2 v_2 = (m_1 + m_2)v$</p>
+                            <p class="pl-4">$v = \frac{m_1 v_1 + m_2 v_2}{m_1 + m_2} = \frac{35 \cdot 20 + 70 \cdot 10}{35 + 70} = \frac{700 + 700}{105} = \frac{1400}{105} = 13\frac{1}{3} \approx 13,33\ \frac{\text{м}}{\text{с}}$.</p>
+                            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 mt-4 text-emerald-900 font-black">
+                                Відповідь: $v \approx 13,33\ \frac{\text{м}}{\text{с}}$ (у напрямку початкового руху).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ЗАДАЧА 6.4 (Скріншот 3) -->
+            <div id="slide-64" class="task-slide-panel hidden bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-6">
+                <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed">
+                    6.4. Дві пластилінові кульки масами $600$ та $400\ \text{г}$ рухаються назустріч одна одній зі швидкостями $8$ і $15\ \frac{\text{м}}{\text{с}}$ відповідно. Чому дорівнюватиме швидкість кульок після їхнього злиття?
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4 bg-white p-5 rounded-2xl border border-slate-300 text-2xl font-bold">
+                    <span>Відповідь: $v =$</span>
+                    <input type="number" step="0.1" id="ans-64" placeholder="..." class="input-box w-40 text-3xl">
+                    <span>$\frac{\text{м}}{\text{с}}$</span>
+                    <div class="flex flex-wrap gap-3 ml-auto">
+                        <button onclick="checkTask('ans-64', 1.2, 'sol-64')" class="btn-interactive bg-sky-600 hover:bg-sky-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">Перевірити</button>
+                        <button onclick="toggleSolution('sol-64')" class="btn-interactive bg-slate-800 hover:bg-slate-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">
+                            <i class="fa-solid fa-file-pen mr-2"></i> Повне розв’язання
+                        </button>
+                    </div>
+                </div>
+
+                <div id="sol-64" class="hidden bg-white border-2 border-sky-400 rounded-2xl p-6 md:p-8 text-2xl font-bold shadow-md">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-5 border-b-2 lg:border-b-0 lg:border-r-2 border-slate-400 pr-4 space-y-4">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="space-y-2">
+                                    <p class="text-sky-700 font-black border-b border-slate-300 pb-1">Дано:</p>
+                                    <p>$m_1 = 600\ \text{г}$</p>
+                                    <p>$m_2 = 400\ \text{г}$</p>
+                                    <p>$v_1 = 8\ \frac{\text{м}}{\text{с}}$</p>
+                                    <p>$v_2 = 15\ \frac{\text{м}}{\text{с}}$</p>
+                                </div>
+                                <div class="space-y-2 border-l border-slate-300 pl-3">
+                                    <p class="text-indigo-700 font-black border-b border-slate-300 pb-1">СІ:</p>
+                                    <p>$0,6\ \text{кг}$</p>
+                                    <p>$0,4\ \text{кг}$</p>
+                                    <p>$8\ \frac{\text{м}}{\text{с}}$</p>
+                                    <p>$15\ \frac{\text{м}}{\text{с}}$</p>
+                                </div>
+                            </div>
+                            <div class="border-t-2 border-slate-400 pt-3">
+                                <p>$v - ?$</p>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 space-y-3">
+                            <p class="text-sky-700 font-black">Розв’язання:</p>
+                            <p>Спрямуємо вісь $OX$ у напрямку руху першої кульки. Оскільки кульки рухаються назустріч, проєкція швидкості другої кульки від’ємна ($v_{2x} = -v_2$).</p>
+                            <p class="pl-4">$m_1 v_1 - m_2 v_2 = (m_1 + m_2) v_x$</p>
+                            <p class="pl-4">$v_x = \frac{0,6 \cdot 8 - 0,4 \cdot 15}{0,6 + 0,4} = \frac{4,8 - 6,0}{1,0} = -1,2\ \frac{\text{м}}{\text{с}}$.</p>
+                            <p>Знак «мінус» означає, що після злиття кульки рухатимуться у напрямку руху другої кульки зі швидкістю $1,2\ \frac{\text{м}}{\text{с}}$.</p>
+                            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 mt-4 text-emerald-900 font-black">
+                                Відповідь: модуль швидкості кульок $v = 1,2\ \frac{\text{м}}{\text{с}}$ (у бік руху другої кульки).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ЗАДАЧА 6.5 (Скріншот 3) -->
+            <div id="slide-65" class="task-slide-panel hidden bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 space-y-6">
+                <p class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-relaxed">
+                    6.5. Човен масою $200\ \text{кг}$ рухається горизонтально зі швидкістю $2\ \frac{\text{м}}{\text{с}}$. З носа човна в бік його руху в горизонтальному напрямку вистрибує людина масою $50\ \text{кг}$ зі швидкістю $8\ \frac{\text{м}}{\text{с}}$. З якою швидкістю рухатиметься човен після стрибка людини?
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4 bg-white p-5 rounded-2xl border border-slate-300 text-2xl font-bold">
+                    <span>Відповідь: $v_1' =$</span>
+                    <input type="number" step="0.1" id="ans-65" placeholder="..." class="input-box w-40 text-3xl">
+                    <span>$\frac{\text{м}}{\text{с}}$</span>
+                    <div class="flex flex-wrap gap-3 ml-auto">
+                        <button onclick="checkTask('ans-65', 0.5, 'sol-65')" class="btn-interactive bg-sky-600 hover:bg-sky-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">Перевірити</button>
+                        <button onclick="toggleSolution('sol-65')" class="btn-interactive bg-slate-800 hover:bg-slate-700 text-white font-black text-xl px-6 py-3 rounded-xl shadow">
+                            <i class="fa-solid fa-file-pen mr-2"></i> Повне розв’язання
+                        </button>
+                    </div>
+                </div>
+
+                <div id="sol-65" class="hidden bg-white border-2 border-sky-400 rounded-2xl p-6 md:p-8 text-2xl font-bold shadow-md">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-4 border-b-2 lg:border-b-0 lg:border-r-2 border-slate-400 pr-4 space-y-3">
+                            <p class="text-sky-700 font-black border-b border-slate-300 pb-1">Дано:</p>
+                            <p>$m_1 = 200\ \text{кг}$</p>
+                            <p>$m_2 = 50\ \text{кг}$</p>
+                            <p>$v = 2\ \frac{\text{м}}{\text{с}}$</p>
+                            <p>$v_2' = 8\ \frac{\text{м}}{\text{с}}$</p>
+                            <div class="border-t-2 border-slate-400 pt-3">
+                                <p>$v_1' - ?$</p>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-8 space-y-3">
+                            <p class="text-sky-700 font-black">Розв’язання:</p>
+                            <p>Спрямуємо вісь $OX$ у напрямку початкового руху човна з людиною. До стрибка вони рухалися разом як єдине тіло масою $(m_1 + m_2)$.</p>
+                            <p>За законом збереження імпульсу у проєкції на вісь $OX$:</p>
+                            <p class="pl-4">$(m_1 + m_2)v = m_1 v_1' + m_2 v_2'$</p>
+                            <p>Виразимо та обчислимо швидкість човна після стрибка людини:</p>
+                            <p class="pl-4">$v_1' = \frac{(m_1 + m_2)v - m_2 v_2'}{m_1} = \frac{(200 + 50) \cdot 2 - 50 \cdot 8}{200} = \frac{500 - 400}{200} = \frac{100}{200} = 0,5\ \frac{\text{м}}{\text{с}}$.</p>
+                            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 mt-4 text-emerald-900 font-black">
+                                Відповідь: $v_1' = 0,5\ \frac{\text{м}}{\text{с}}$ (у напрямку початкового руху).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        // Безпечне оновлення формул MathJax
+        function renderMath() {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise().catch(err => console.log(err));
+            }
+        }
+
+        // Плавний скролінг до обраного розділу
+        function scrollToSection(sectionId) {
+            const container = document.getElementById('main-scroll');
+            const target = document.getElementById(sectionId);
+            if (container && target) {
+                const topPos = target.offsetTop - container.offsetTop - 16;
+                container.scrollTo({ top: topPos, behavior: 'smooth' });
+            }
+        }
+
+        // Відкриття відповідей у блоках зошита
+        function revealBlock(btn) {
+            btn.classList.add('hidden');
+            if (btn.nextElementSibling) {
+                btn.nextElementSibling.classList.remove('hidden');
+                renderMath();
+            }
+        }
+
+        // Перемикання відображення розв'язання
+        function toggleSolution(solId) {
+            const solBlock = document.getElementById(solId);
+            if (solBlock) {
+                solBlock.classList.toggle('hidden');
+                renderMath();
+            }
+        }
+
+        // Перевірка вибору варіанту у завданнях 5.1, 5.2, 5.3
+        function checkChoice(group, isCorrect, btn) {
+            document.querySelectorAll('.choice-' + group.replace('.', '-')).forEach(b => {
+                b.className = 'choice-' + group.replace('.', '-') + ' btn-interactive bg-white hover:bg-sky-50 border-2 border-slate-300 text-slate-900 font-extrabold text-xl md:text-2xl px-6 py-3 rounded-xl';
+            });
+            if (isCorrect) {
+                btn.classList.remove('bg-white', 'border-slate-300', 'text-slate-900');
+                btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-950');
+                const solId = 'sol-' + group.replace('.', '');
+                const sol = document.getElementById(solId);
+                if (sol) {
+                    sol.classList.remove('hidden');
+                    renderMath();
+                }
+            } else {
+                btn.classList.remove('bg-white', 'border-slate-300', 'text-slate-900');
+                btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-950');
+            }
+        }
+
+        // Перевірка таблиці відповідності у завданні 5.6
+        function checkRanking() {
+            const r1 = document.getElementById('rank-1').value;
+            const r2 = document.getElementById('rank-2').value;
+            const r3 = document.getElementById('rank-3').value;
+            const r4 = document.getElementById('rank-4').value;
+            const fb = document.getElementById('rank-feedback');
+            fb.classList.remove('hidden');
+
+            if (r1 === 'А' && r2 === 'Б' && r3 === 'В' && r4 === 'Г') {
+                fb.className = 'p-4 rounded-xl text-2xl font-black bg-emerald-100 border-2 border-emerald-500 text-emerald-950';
+                fb.innerHTML = '<i class="fa-solid fa-circle-check mr-2"></i> Правильно! Послідовність за збільшенням імпульсу: 1 — А (3mv), 2 — Б (4mv), 3 — В (5mv), 4 — Г (6mv).';
+                document.getElementById('sol-56').classList.remove('hidden');
+                renderMath();
+            } else {
+                fb.className = 'p-4 rounded-xl text-2xl font-black bg-rose-100 border-2 border-rose-500 text-rose-950';
+                fb.innerHTML = '<i class="fa-solid fa-circle-xmark mr-2"></i> Помилка в порядку. Обчисли добуток маси та швидкості (p = mv) для кожної кульки та спробуй ще раз!';
+            }
+        }
+
+        // Послайдове перемикання задач 6.1 – 6.5
+        function switchTaskSlide(slideId, btn) {
+            document.querySelectorAll('.task-slide-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            document.getElementById(slideId).classList.remove('hidden');
+
+            document.querySelectorAll('.task-slide-btn').forEach(b => {
+                b.className = 'task-slide-btn bg-white hover:bg-rose-50 text-slate-800 border-2 border-slate-300 font-black text-xl md:text-2xl py-3 px-3 rounded-2xl transition';
+            });
+            btn.className = 'task-slide-btn active bg-rose-600 text-white border-2 border-rose-600 font-black text-xl md:text-2xl py-3 px-3 rounded-2xl shadow-sm transition';
+            
+            renderMath();
+        }
+
+        // Універсальна перевірка числових відповідей
+        function checkTask(inputId, expected, solId) {
+            const input = document.getElementById(inputId);
+            const val = parseFloat(input.value.replace(',', '.'));
+            
+            if (!isNaN(val) && Math.abs(val - expected) < 0.05) {
+                input.classList.remove('bg-sky-50', 'bg-rose-100', 'border-rose-500', 'text-rose-900');
+                input.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                const sol = document.getElementById(solId);
+                if (sol) {
+                    sol.classList.remove('hidden');
+                    renderMath();
+                }
+            } else {
+                input.classList.remove('bg-sky-50', 'bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                input.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+            }
+        }
+
+        // Повноекранний режим
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => console.log(err));
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+
+        window.onload = renderMath;
+    </script>
+</body>
+</html>
